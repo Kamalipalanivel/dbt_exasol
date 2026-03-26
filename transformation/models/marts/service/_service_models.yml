@@ -1,0 +1,97 @@
+version: 2
+
+models:
+  - name: fct_cases
+    description: >
+      Core case fact table. One row per non-deleted case. Includes SLA
+      compliance flags, cycle time in hours/days, escalation context, and
+      solutions applied. Window functions provide within-month case counts
+      and priority-level escalation rates.
+    columns:
+      - name: case_key
+        description: Surrogate key generated from case_id.
+        tests:
+          - unique
+          - not_null
+      - name: case_id
+        description: Natural key — Salesforce Case ID.
+        tests:
+          - unique
+          - not_null
+      - name: casenumber
+        tests:
+          - not_null
+      - name: account_id
+        tests:
+          - relationships:
+              to: ref('dim_accounts')
+              field: account_id
+              config:
+                severity: warn
+      - name: owner_user_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_users')
+              field: user_id
+              config:
+                severity: warn
+      - name: status
+        tests:
+          - not_null
+      - name: priority
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['High', 'Medium', 'Low']
+      - name: origin
+        tests:
+          - accepted_values:
+              values: ['Phone', 'Email', 'Web']
+              config:
+                severity: warn
+      - name: case_age_hours
+        description: Age of the case in hours. Non-negative.
+      - name: is_within_sla
+        description: >
+          True if case_age_hours ≤ sla_target_hours at the time of the run.
+          Null when account has no SLA tier configured.
+      - name: isclosed
+        tests:
+          - not_null
+      - name: isescalated
+        tests:
+          - not_null
+
+  - name: fct_case_resolution_time
+    description: >
+      One row per case per status transition. Enables MTTR (mean time to
+      resolve) calculations broken down by priority, origin, team, and
+      account SLA tier. Sourced from int_case_status_history.
+    columns:
+      - name: case_resolution_key
+        description: Surrogate key generated from case_history_id.
+        tests:
+          - unique
+          - not_null
+      - name: case_history_id
+        tests:
+          - unique
+          - not_null
+      - name: case_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fct_cases')
+              field: case_id
+              config:
+                severity: warn
+      - name: status_entered
+        tests:
+          - not_null
+      - name: hours_in_status
+        description: Hours spent in this status visit.
+      - name: priority_sla_target_hours
+        description: >
+          Static SLA target hours derived from case priority
+          (High=8, Medium=24, Low=72). Independent of account SLA tier.

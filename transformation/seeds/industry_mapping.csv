@@ -1,0 +1,33 @@
+industry_raw,industry_clean,sector,is_b2b
+Agriculture,Agriculture,Primary,true
+Apparel,Apparel & Fashion,Consumer,true
+Banking,Banking,Financial Services,true
+Biotechnology,Biotechnology,Life Sciences,true
+Chemicals,Chemicals,Industrial,true
+Communications,Communications,Technology,true
+Construction,Construction,Industrial,true
+Consulting,Consulting,Professional Services,true
+Education,Education,Public Sector,false
+Electronics,Electronics,Technology,true
+Energy,Energy & Utilities,Industrial,true
+Engineering,Engineering,Professional Services,true
+Entertainment,Entertainment & Media,Consumer,false
+Environmental,Environmental Services,Professional Services,true
+Finance,Finance,Financial Services,true
+Food & Beverage,Food & Beverage,Consumer,true
+Government,Government,Public Sector,false
+Healthcare,Healthcare,Life Sciences,false
+Hospitality,Hospitality,Consumer,false
+Insurance,Insurance,Financial Services,true
+Machinery,Machinery,Industrial,true
+Manufacturing,Manufacturing,Industrial,true
+Media,Media,Consumer,false
+Not For Profit,Non-Profit,Public Sector,false
+Recreation,Recreation,Consumer,false
+Retail,Retail,Consumer,false
+Shipping,Shipping & Logistics,Industrial,true
+Technology,Technology,Technology,true
+Telecommunications,Telecommunications,Technology,true
+Transportation,Transportation,Industrial,true
+Utilities,Utilities,Industrial,true
+Other,Other,Unknown,false

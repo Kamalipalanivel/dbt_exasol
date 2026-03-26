@@ -1,0 +1,127 @@
+version: 2
+
+models:
+  - name: fct_opportunities
+    description: >
+      Core opportunity fact table. One row per non-deleted opportunity.
+      Includes denormalised account, owner, and campaign context for
+      convenience. Window-function columns provide running totals and
+      within-period rankings for BI tools that cannot compute these.
+    columns:
+      - name: opportunity_key
+        description: Surrogate key generated from opportunity_id.
+        tests:
+          - unique
+          - not_null
+      - name: opportunity_id
+        description: Natural key — Salesforce Opportunity ID.
+        tests:
+          - unique
+          - not_null
+      - name: account_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_accounts')
+              field: account_id
+              config:
+                severity: warn
+      - name: owner_user_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_users')
+              field: user_id
+              config:
+                severity: warn
+      - name: stagename
+        tests:
+          - not_null
+      - name: opportunity_status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Won', 'Lost', 'Overdue', 'Open']
+      - name: amount
+        description: Opportunity amount. May be null if not yet estimated.
+      - name: weighted_amount
+        description: amount × (probability / 100).
+      - name: closedate
+        tests:
+          - not_null
+      - name: fiscalyear
+        tests:
+          - not_null
+      - name: fiscalquarter
+        tests:
+          - not_null
+          - accepted_values:
+              values: [1, 2, 3, 4]
+
+  - name: fct_pipeline_velocity
+    description: >
+      One row per opportunity per stage transition. Measures hours spent in
+      each stage and compares to the stage-level average. Use this model to
+      identify pipeline bottlenecks and coaching opportunities.
+    columns:
+      - name: pipeline_velocity_key
+        description: Surrogate key generated from opportunity_history_id.
+        tests:
+          - unique
+          - not_null
+      - name: opportunity_history_id
+        tests:
+          - unique
+          - not_null
+      - name: opportunity_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fct_opportunities')
+              field: opportunity_id
+              config:
+                severity: warn
+      - name: stage_entered
+        tests:
+          - not_null
+      - name: hours_in_stage
+        description: >
+          Time spent in this stage. For completed transitions this is exact;
+          for the current stage this is time elapsed so far.
+      - name: hours_vs_stage_avg_ratio
+        description: >
+          Ratio of this opportunity's time in the stage vs the average across
+          all opportunities. Values > 1 indicate a slower-than-average deal.
+
+  - name: fct_leads
+    description: >
+      Lead-level fact table. One row per non-deleted lead. Tracks conversion
+      status, days to conversion, and links to the resulting opportunity
+      (if converted) for funnel analysis.
+    columns:
+      - name: lead_key
+        description: Surrogate key generated from lead_id.
+        tests:
+          - unique
+          - not_null
+      - name: lead_id
+        tests:
+          - unique
+          - not_null
+      - name: isconverted
+        tests:
+          - not_null
+      - name: lead_outcome
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Converted', 'Closed - Not Converted', 'Open']
+      - name: convertedopportunityid
+        description: Foreign key to fct_opportunities (null if not converted).
+        tests:
+          - relationships:
+              to: ref('fct_opportunities')
+              field: opportunity_id
+              where: "convertedopportunityid is not null"
+              config:
+                severity: warn

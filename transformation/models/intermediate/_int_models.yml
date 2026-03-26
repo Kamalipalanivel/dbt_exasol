@@ -1,0 +1,118 @@
+version: 2
+
+models:
+  - name: int_opportunities_enriched
+    description: >
+      Enriched opportunity records joining account, user, user role, and campaign
+      context. Derives weighted_amount, opportunity_status, days_to_close, and
+      fiscal period labels. This is the single source of truth for opportunity
+      data consumed by all sales marts.
+    columns:
+      - name: opportunity_id
+        description: Natural key — Salesforce Opportunity ID.
+        tests:
+          - unique
+          - not_null
+      - name: account_id
+        tests:
+          - not_null
+      - name: stagename
+        tests:
+          - not_null
+      - name: amount
+        description: Nominal opportunity value in the reporting currency.
+      - name: weighted_amount
+        description: amount × (probability / 100). Null when amount or probability is null.
+      - name: opportunity_status
+        description: Derived — Won, Lost, Overdue, or Open.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Won', 'Lost', 'Overdue', 'Open']
+      - name: days_to_close
+        description: Calendar days between createddate and closedate.
+      - name: fiscal_period
+        description: Fiscal year and quarter label, e.g. 2024-Q3.
+
+  - name: int_cases_enriched
+    description: >
+      Enriched case records with account, contact, and owner context.
+      Derives case age, SLA target hours based on account SLA tier,
+      and a case_health_status summary flag.
+    columns:
+      - name: case_id
+        description: Natural key — Salesforce Case ID.
+        tests:
+          - unique
+          - not_null
+      - name: case_health_status
+        description: Derived — Closed, Escalated, SLA Violated, or Open.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Closed', 'Escalated', 'SLA Violated', 'Open']
+      - name: case_age_hours
+        description: >
+          Hours from case creation to close (if closed) or to now (if open).
+          Always non-negative.
+
+  - name: int_opportunity_stage_history
+    description: >
+      Stage-transition model derived from stg_salesforce__opportunity_history.
+      Uses LAG/LEAD window functions to compute hours_in_stage and enrich each
+      history record with current opportunity context. Foundation for pipeline
+      velocity analysis.
+    columns:
+      - name: opportunity_history_id
+        description: Natural key — Salesforce OpportunityHistory ID.
+        tests:
+          - unique
+          - not_null
+      - name: opportunity_id
+        tests:
+          - not_null
+      - name: stage_entered
+        tests:
+          - not_null
+      - name: stage_sequence
+        description: >
+          Ordinal position of this stage record within the opportunity's history.
+          1 = first stage ever entered.
+      - name: hours_in_stage
+        description: >
+          Hours spent in this stage. For the current stage this is hours-so-far;
+          for historical stages it is the exact duration.
+
+  - name: int_leads_enriched
+    description: >
+      Leads with owner context and conversion outcome metadata.
+      Derives lead_outcome (Converted / Closed - Not Converted / Open)
+      and days_to_conversion.
+    columns:
+      - name: lead_id
+        description: Natural key — Salesforce Lead ID.
+        tests:
+          - unique
+          - not_null
+      - name: lead_outcome
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Converted', 'Closed - Not Converted', 'Open']
+
+  - name: int_case_status_history
+    description: >
+      Status-transition model derived from stg_salesforce__case_history_2.
+      Uses LAG/LEAD to compute hours_in_status per case per status visit.
+      Foundation for MTTR (mean time to resolve) analysis.
+    columns:
+      - name: case_history_id
+        description: Natural key — Case History ID.
+        tests:
+          - unique
+          - not_null
+      - name: case_id
+        tests:
+          - not_null
+      - name: hours_in_status
+        description: Hours spent in this status. Open-ended for the current status.

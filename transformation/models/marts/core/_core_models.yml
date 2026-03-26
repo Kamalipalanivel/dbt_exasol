@@ -1,0 +1,133 @@
+version: 2
+
+models:
+  - name: dim_accounts
+    description: >
+      Account dimension. One row per non-deleted Salesforce Account,
+      enriched with owner name and parent account name. Includes all
+      billing address, SLA, and custom segmentation fields.
+    columns:
+      - name: account_key
+        description: Surrogate key generated from account_id.
+        tests:
+          - unique
+          - not_null
+      - name: account_id
+        description: Natural key — Salesforce Account ID.
+        tests:
+          - unique
+          - not_null
+      - name: account_name
+        tests:
+          - not_null
+      - name: sla_tier
+        tests:
+          - accepted_values:
+              values: ['Platinum', 'Gold', 'Silver', 'Bronze']
+              config:
+                severity: warn
+      - name: customer_priority
+        tests:
+          - accepted_values:
+              values: ['High', 'Medium', 'Low']
+              config:
+                severity: warn
+      - name: owner_user_id
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_users')
+              field: user_id
+              config:
+                severity: warn
+
+  - name: dim_users
+    description: >
+      User dimension. One row per Salesforce User (active and inactive),
+      enriched with role name, parent role name, and manager name.
+      Used as the owner dimension for all fact tables.
+    columns:
+      - name: user_key
+        description: Surrogate key generated from user_id.
+        tests:
+          - unique
+          - not_null
+      - name: user_id
+        tests:
+          - unique
+          - not_null
+      - name: username
+        tests:
+          - unique
+          - not_null
+      - name: full_name
+        tests:
+          - not_null
+      - name: email
+        tests:
+          - not_null
+
+  - name: dim_contacts
+    description: >
+      Contact dimension. One row per non-deleted Salesforce Contact,
+      enriched with account name and owner name.
+    columns:
+      - name: contact_key
+        description: Surrogate key generated from contact_id.
+        tests:
+          - unique
+          - not_null
+      - name: contact_id
+        tests:
+          - unique
+          - not_null
+      - name: account_id
+        tests:
+          - relationships:
+              to: ref('dim_accounts')
+              field: account_id
+              config:
+                severity: warn
+
+  - name: dim_products
+    description: >
+      Product dimension. One row per non-deleted, non-archived Salesforce
+      Product. Joined to the latest active standard pricebook entry for
+      the standard unit price. Products with no pricebook entry will have
+      null for standard_unit_price.
+    columns:
+      - name: product_key
+        description: Surrogate key generated from product_id.
+        tests:
+          - unique
+          - not_null
+      - name: product_id
+        tests:
+          - unique
+          - not_null
+      - name: product_name
+        tests:
+          - not_null
+      - name: isactive
+        tests:
+          - not_null
+
+  - name: dim_date
+    description: >
+      Calendar date dimension generated via dbt_date, covering from
+      var('first_date') through two years beyond today.
+      Includes day, week, month, quarter, and year attributes, plus
+      current-period flags that update on each dbt run.
+    columns:
+      - name: date_key
+        description: Surrogate key generated from date_day.
+        tests:
+          - unique
+          - not_null
+      - name: date_day
+        description: The calendar date this row represents.
+        tests:
+          - unique
+          - not_null
+      - name: is_today
+        description: True for exactly one row — today's date.

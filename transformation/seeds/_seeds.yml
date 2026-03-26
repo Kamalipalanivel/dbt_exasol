@@ -1,0 +1,49 @@
+version: 2
+
+seeds:
+  - name: lead_source_mapping
+    description: >
+      Static lookup table normalising raw Salesforce lead source values
+      to clean labels, categories (Digital, Partner, Outbound, etc.),
+      and an inbound/outbound flag.
+    columns:
+      - name: lead_source_raw
+        description: Raw value as it appears in Salesforce.
+        tests:
+          - unique
+          - not_null
+      - name: lead_source_clean
+        description: Normalised display label.
+        tests:
+          - not_null
+      - name: lead_source_category
+        description: High-level category for reporting roll-ups.
+        tests:
+          - not_null
+      - name: is_inbound
+        description: True if the lead source is inbound (demand-gen driven).
+        tests:
+          - not_null
+
+  - name: industry_mapping
+    description: >
+      Static lookup table mapping Salesforce industry picklist values
+      to cleaned labels, broad sector groupings, and a B2B flag.
+    columns:
+      - name: industry_raw
+        description: Raw Salesforce industry picklist value.
+        tests:
+          - unique
+          - not_null
+      - name: industry_clean
+        description: Normalised display label.
+        tests:
+          - not_null
+      - name: sector
+        description: Broad sector grouping (Technology, Financial Services, etc.).
+        tests:
+          - not_null
+      - name: is_b2b
+        description: True if this industry is predominantly B2B.
+        tests:
+          - not_null

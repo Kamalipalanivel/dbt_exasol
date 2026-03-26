@@ -1,0 +1,16 @@
+lead_source_raw,lead_source_clean,lead_source_category,is_inbound
+Web,Web,Digital,true
+Phone Inquiry,Phone,Direct,true
+Partner Referral,Partner Referral,Partner,true
+Purchased List,Purchased List,Outbound,false
+Other,Other,Unknown,false
+Word of mouth,Word of Mouth,Organic,true
+Internal,Internal,Internal,false
+Employee Referral,Employee Referral,Referral,true
+External Referral,External Referral,Referral,true
+Advertisement,Advertisement,Paid,false
+Cold Call,Cold Call,Outbound,false
+Public Relations,Public Relations,Organic,true
+Trade Show,Trade Show,Events,false
+Seminar - Internal,Internal Seminar,Events,false
+Seminar - Partner,Partner Seminar,Events,false
