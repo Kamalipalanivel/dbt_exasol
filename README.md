@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # dbt Analytics Engineering Assessment
 
 This project evaluates your dbt and SQL skills using an embedded [DuckDB](https://duckdb.org/) database with sample Salesforce CRM data. No cloud accounts or credentials needed.
@@ -65,3 +66,6 @@ You will present your solution in a live screen-sharing session. Be prepared to:
 - Answer follow-up questions about dbt concepts and patterns
 
 Good luck!
+=======
+# dbt_exasol
+>>>>>>> b229d44d4e02990a02566d193b34a3930dc48833
